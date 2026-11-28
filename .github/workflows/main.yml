@@ -16,13 +16,16 @@ jobs:
           nuget install Microsoft.Web.WebView2 -OutputDirectory webview2
           $wvInc = (Get-ChildItem -Path webview2 -Recurse -Filter WebView2.h | Select-Object -First 1).DirectoryName
           $wvLib = (Get-ChildItem -Path webview2 -Recurse -Filter WebView2LoaderStatic.lib | Where-Object { $_.DirectoryName -match "x64" } | Select-Object -First 1).DirectoryName
-          $env:INCLUDE = "$wvInc;$env:INCLUDE"
-          if ($wvLib) { $env:LIB = "$wvLib;$env:LIB" }
+          if (-not $wvInc -or -not $wvLib) { throw "WebView2 SDK files not found!" }
           $cm = Get-ChildItem -Recurse -Filter CMakeLists.txt | Select-Object -First 1
           if (-not $cm) { throw "CMakeLists.txt not found!" }
           $srcDir = $cm.DirectoryName
-          Write-Host "Building from: $srcDir | WebView2: $wvInc"
-          cmake -S "$srcDir" -B build -A x64 -DCMAKE_CXX_FLAGS="/I`"$wvInc`""
+          Write-Host "Building from: $srcDir | Inc: $wvInc | Lib: $wvLib"
+          cmake -S "$srcDir" -B build -A x64 `
+            "-DCMAKE_CXX_FLAGS=/I`"$wvInc`"" `
+            "-DCMAKE_SHARED_LINKER_FLAGS=/LIBPATH:`"$wvLib`"" `
+            "-DCMAKE_MODULE_LINKER_FLAGS=/LIBPATH:`"$wvLib`"" `
+            "-DCMAKE_EXE_LINKER_FLAGS=/LIBPATH:`"$wvLib`""
           cmake --build build --config Release -j 4
       - name: Upload VST3 Artifact
         uses: actions/upload-artifact@v4
