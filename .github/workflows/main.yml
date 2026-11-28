@@ -17,7 +17,7 @@ jobs:
           if (-not $cm) { throw "CMakeLists.txt not found in repository!" }
           $srcDir = $cm.DirectoryName
           Write-Host "Building from: $srcDir"
-          cmake -S "$srcDir" -B build -G "Visual Studio 17 2022" -A x64
+          cmake -S "$srcDir" -B build -A x64
           cmake --build build --config Release -j 4
       - name: Upload VST3 Artifact
         uses: actions/upload-artifact@v4
