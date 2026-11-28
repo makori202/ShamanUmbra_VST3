@@ -10,17 +10,22 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Locate CMakeLists and Build VST3
+      - name: Install WebView2 SDK and Build VST3
         shell: pwsh
         run: |
+          nuget install Microsoft.Web.WebView2 -OutputDirectory webview2
+          $wvInc = (Get-ChildItem -Path webview2 -Recurse -Filter WebView2.h | Select-Object -First 1).DirectoryName
+          $wvLib = (Get-ChildItem -Path webview2 -Recurse -Filter WebView2LoaderStatic.lib | Where-Object { $_.DirectoryName -match "x64" } | Select-Object -First 1).DirectoryName
+          $env:INCLUDE = "$wvInc;$env:INCLUDE"
+          if ($wvLib) { $env:LIB = "$wvLib;$env:LIB" }
           $cm = Get-ChildItem -Recurse -Filter CMakeLists.txt | Select-Object -First 1
-          if (-not $cm) { throw "CMakeLists.txt not found in repository!" }
+          if (-not $cm) { throw "CMakeLists.txt not found!" }
           $srcDir = $cm.DirectoryName
-          Write-Host "Building from: $srcDir"
-          cmake -S "$srcDir" -B build -A x64
+          Write-Host "Building from: $srcDir | WebView2: $wvInc"
+          cmake -S "$srcDir" -B build -A x64 -DCMAKE_CXX_FLAGS="/I`"$wvInc`""
           cmake --build build --config Release -j 4
       - name: Upload VST3 Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ShamanPsyMorphFX-Windows-VST3
+          name: ShamanUmbra-Windows-VST3
           path: build/**/*_artefacts/Release/VST3/*.vst3
