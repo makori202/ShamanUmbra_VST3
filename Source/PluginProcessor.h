@@ -6,15 +6,15 @@
 #include <cmath>
 
 struct UmbraParams {
-    int bars = 2;          // 1, 2, or 4 bars (16, 32, 64 steps)
-    int spb = 16;          // 16 or 12 (triplets) or 32
-    double smoothMs = 6.0;
-    double fltDepth = 0.65;
-    double cutoffHz = 2400.0;
-    double reso = 0.65;
-    double panWidth = 0.45;
+    int bars = 2;
+    int spb = 16;
+    double smoothMs = 18.0;
+    double fltDepth = 0.35;
+    double cutoffHz = 5200.0;
+    double reso = 0.28;
+    double panWidth = 0.35;
     double swing = 0.0;
-    double mix = 1.0;
+    double mix = 0.80;
     std::array<float, 64> steps{};
 };
 
@@ -54,6 +54,7 @@ private:
     double sr = 44100.0;
     double freeRunBeat = 0.0;
     double gateEnv = 1.0;
+    double panEnv = 0.0;
     double svfLpL = 0.0, svfBpL = 0.0, svfLpR = 0.0, svfBpR = 0.0;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ShamanUmbraProcessor)
